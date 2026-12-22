@@ -12,6 +12,7 @@ import 'dart_sync.dart';
 import 'dart_worker.dart';
 import 'equality.dart';
 import 'rust_ffi.dart';
+import 'stages.dart';
 
 /// Checks that every strategy decodes the same documents to the same objects.
 ///
@@ -196,7 +197,7 @@ Future<String> _workerLifecycle() async {
   return '100 answers after an error, and clean stops';
 }
 
-Object? _stopIsolate(Uint8List _) => Isolate.exit();
+Object? _stopIsolate(Uint8List _, [Stages? _]) => Isolate.exit();
 
 Future<bool> _fails<E extends Object>(Future<Object?> future) async {
   try {

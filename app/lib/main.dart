@@ -1,13 +1,46 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'harness/config.dart';
+import 'harness/events.dart';
+import 'harness/probe_checks.dart';
+import 'harness/runner.dart';
 import 'native/boundary_checks.dart';
 import 'strategies/strategy_checks.dart';
 
-void main() => runApp(const BenchApp());
+const _data = 'packages/json_bench_data';
+
+/// Shows the checks, or runs the job that the launcher asked for.
+Future<void> main() async {
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  final job = readJob(binding.platformDispatcher.defaultRouteName);
+  if (job == null) {
+    runApp(const BenchApp());
+    return;
+  }
+
+  // One still frame, so nothing is drawn while something is measured.
+  runApp(const ColoredBox(color: Color(0xFF042B59)));
+  await binding.endOfFrame;
+  final log = EventLog(job);
+  try {
+    await runJob(
+      job,
+      log,
+      spec: await rootBundle.loadString('$_data/datasets.json'),
+      lock: await rootBundle.loadString('$_data/datasets.lock.json'),
+    );
+    log.end('finished');
+    exit(0);
+  } catch (error) {
+    log.end('failed', {'reason': '$error'});
+    exit(1);
+  }
+}
 
 class BenchApp extends StatelessWidget {
   const BenchApp({super.key});
@@ -38,12 +71,12 @@ class _StatusScreenState extends State<StatusScreen> {
   }
 
   Future<void> _run() async {
-    const data = 'packages/json_bench_data';
     final checks = <String, FutureOr<String> Function()>{
+      ...probeChecks,
       ...boundaryChecks,
       ...strategyChecks(
-        spec: await rootBundle.loadString('$data/datasets.json'),
-        lock: await rootBundle.loadString('$data/datasets.lock.json'),
+        spec: await rootBundle.loadString('$_data/datasets.json'),
+        lock: await rootBundle.loadString('$_data/datasets.lock.json'),
       ),
     };
     for (final MapEntry(key: name, value: check) in checks.entries) {
