@@ -63,7 +63,7 @@ function pageHeight(day, phone) {
   if (phone) return 2 + count * 0.5;
   return fitsOnPage(day)
     ? [3.1, 4.3, 5.5, 5.5][count - 1]
-    : Math.min(5.5, 1.5 + count * 0.56);
+    : 1.5 + count * 0.56;
 }
 
 export function journalScene() {
