@@ -1,0 +1,17 @@
+{
+  "id": "x0",
+  "seed": 370112,
+  "restMs": 1000,
+  "passes": [
+    {
+      "mode": "latency",
+      "repeats": 10,
+      "datasets": ["size-1k", "size-64k", "size-1m"],
+      "arms": [
+        { "name": "one", "strategy": "dart_sync" },
+        { "name": "two", "strategy": "dart_sync" },
+        { "name": "quiet", "strategy": "dart_sync", "logSteps": false }
+      ]
+    }
+  ]
+}
