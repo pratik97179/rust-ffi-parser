@@ -1,0 +1,18 @@
+[package]
+name = "json_bench_native"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[profile.release]
+lto = true
+codegen-units = 1
+# Panics must unwind so they can be caught at the FFI boundary.
+panic = "unwind"
