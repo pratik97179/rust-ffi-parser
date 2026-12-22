@@ -49,10 +49,12 @@ class Dataset {
   String get fileName => '$id.json';
 }
 
-/// Reads the spec and lists every dataset: one per size, then one per
-/// variation and shape size.
-List<Dataset> loadSpec(File file) {
-  final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+List<Dataset> loadSpec(File file) => parseSpec(file.readAsStringSync());
+
+/// Lists every dataset in the spec: one per size, then one per variation and
+/// shape size.
+List<Dataset> parseSpec(String source) {
+  final json = jsonDecode(source) as Map<String, Object?>;
   final baseSeed = json['seed']! as int;
   final reference = json['reference']! as Map<String, Object?>;
   final sizes = (json['sizes']! as Map<String, Object?>).cast<String, int>();
