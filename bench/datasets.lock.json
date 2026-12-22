@@ -1,0 +1,574 @@
+{
+  "size-1k": {
+    "sha256": "ed4cb360c02a2dce927d69f5ab8aa7713731a54de390b0422336f60ea462d868",
+    "bytes": 1024,
+    "records": 1,
+    "nodes": 36,
+    "stringShare": 62.2,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "size-4k": {
+    "sha256": "1c872b248af80f05274d65f231d86e94668e7ae844c8d14a5045bacc78ee2b60",
+    "bytes": 4096,
+    "records": 7,
+    "nodes": 246,
+    "stringShare": 37.7,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "size-16k": {
+    "sha256": "614f57565f72e874b96af1029b9e05d9bc9bab1f2968f4b86853cec99c8a7229",
+    "bytes": 16384,
+    "records": 30,
+    "nodes": 1051,
+    "stringShare": 35.6,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "size-64k": {
+    "sha256": "88ba6030e9836f07c74203c9c7183abfc17b979fda784fe72d13794016477aa9",
+    "bytes": 65536,
+    "records": 122,
+    "nodes": 4271,
+    "stringShare": 34.6,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "size-256k": {
+    "sha256": "bbe00be45f42a713214d0acb7babe6ea3173aa2628ef805539c22b27c1dc8f78",
+    "bytes": 262144,
+    "records": 487,
+    "nodes": 17046,
+    "stringShare": 34.7,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "size-1m": {
+    "sha256": "073953aff10c666f12853b0d952732562644716a6d5f421ff9942967b773ca54",
+    "bytes": 1048576,
+    "records": 1950,
+    "nodes": 68251,
+    "stringShare": 34.7,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "size-4m": {
+    "sha256": "5bf0283feb20bd9726e3e2a27ce32aaf4729b87c719a5970af4b5058eabac6eb",
+    "bytes": 4194304,
+    "records": 7799,
+    "nodes": 272966,
+    "stringShare": 34.7,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "size-16m": {
+    "sha256": "041a703c70cb3f8601bd86b7b328f14a7b6cde7145119608d9d36736caffa912",
+    "bytes": 16777216,
+    "records": 31195,
+    "nodes": 1091826,
+    "stringShare": 34.7,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "depth-2-16k": {
+    "sha256": "da07d6ee8cec31654049e6ab21f4c9d8d8e19ab261467ab2733f478c680a2a37",
+    "bytes": 16384,
+    "records": 65,
+    "nodes": 1236,
+    "stringShare": 40.9,
+    "shape": {
+      "depth": 2,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "depth-2-256k": {
+    "sha256": "1b9b3ee0dab5fc7d6d7021682449f06c71bd81cb663619c06f154f7d80a87f35",
+    "bytes": 262144,
+    "records": 1043,
+    "nodes": 19818,
+    "stringShare": 40.8,
+    "shape": {
+      "depth": 2,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "depth-2-4m": {
+    "sha256": "6372ceba8028ad46f7e2a8c929cd2da52e9d12010ed264476c020eb1aaeb37f9",
+    "bytes": 4194304,
+    "records": 16710,
+    "nodes": 317491,
+    "stringShare": 40.7,
+    "shape": {
+      "depth": 2,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "depth-16-16k": {
+    "sha256": "c4697018e2fa272dbb45924a054cd7278c431bf9c2439267eb541dfcada1f5c7",
+    "bytes": 16384,
+    "records": 7,
+    "nodes": 918,
+    "stringShare": 32.1,
+    "shape": {
+      "depth": 16,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "depth-16-256k": {
+    "sha256": "d59d15a302dfbbcc529cd0c127bc7d109a0f06454610aa11fac43e8b13645413",
+    "bytes": 262144,
+    "records": 116,
+    "nodes": 15197,
+    "stringShare": 30.6,
+    "shape": {
+      "depth": 16,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "depth-16-4m": {
+    "sha256": "c593254685d3c99ccd1f5bf214e21c1cd5a45259023abe7ed2a0d55653db5944",
+    "bytes": 4194304,
+    "records": 1857,
+    "nodes": 243268,
+    "stringShare": 30.7,
+    "shape": {
+      "depth": 16,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "depth-64-16k": {
+    "sha256": "3ec6cda841699fe6339b0f5cd59fb65b4dc5a435f3392c48cd3d50af0a6df01d",
+    "bytes": 16384,
+    "records": 1,
+    "nodes": 516,
+    "stringShare": 57.0,
+    "shape": {
+      "depth": 64,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "depth-64-256k": {
+    "sha256": "016c2588c4b0c484232b6abf57cfab9407cce369b7c10baf486d46013f8a5bc4",
+    "bytes": 262144,
+    "records": 28,
+    "nodes": 14421,
+    "stringShare": 30.7,
+    "shape": {
+      "depth": 64,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "depth-64-4m": {
+    "sha256": "bd06faf644e46a817b849df98c4a5b2eb2194a433555e7764c5fa390f3bad5a5",
+    "bytes": 4194304,
+    "records": 458,
+    "nodes": 235871,
+    "stringShare": 29.7,
+    "shape": {
+      "depth": 64,
+      "items": 10,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "items-1-16k": {
+    "sha256": "f92aff686579b0452f86825e93a2f6f61db0b265ec8f800d4480974dc00b2935",
+    "bytes": 16384,
+    "records": 37,
+    "nodes": 963,
+    "stringShare": 30.3,
+    "shape": {
+      "depth": 4,
+      "items": 1,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "items-1-256k": {
+    "sha256": "6ff7447cdfd80412798cb76551faa144af560b8e23c9d38e8de62d0ff08cbe4e",
+    "bytes": 262144,
+    "records": 595,
+    "nodes": 15471,
+    "stringShare": 30.0,
+    "shape": {
+      "depth": 4,
+      "items": 1,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "items-1-4m": {
+    "sha256": "1a948644ee4f8b5f5abf6e438bb645529848d010c0ba6466947fa73a172292a4",
+    "bytes": 4194304,
+    "records": 9515,
+    "nodes": 247391,
+    "stringShare": 30.0,
+    "shape": {
+      "depth": 4,
+      "items": 1,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "items-100-16k": {
+    "sha256": "ae0f6ea944debc55487a7c05fdfafcdba2d7cc62e2af4bbff93559d7f0e8a2af",
+    "bytes": 16384,
+    "records": 10,
+    "nodes": 1251,
+    "stringShare": 50.0,
+    "shape": {
+      "depth": 4,
+      "items": 100,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "items-100-256k": {
+    "sha256": "b531a29c2d0e4bcf395bc3ae10c5a2b082b1a809ca614f3137bf83d23be8a244",
+    "bytes": 262144,
+    "records": 174,
+    "nodes": 21751,
+    "stringShare": 48.4,
+    "shape": {
+      "depth": 4,
+      "items": 100,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "items-100-4m": {
+    "sha256": "510be0aa4b3fec78ee89bb8062f5837018e9f8eb86687c65dc1aa825640fc7a4",
+    "bytes": 4194304,
+    "records": 2783,
+    "nodes": 347876,
+    "stringShare": 48.3,
+    "shape": {
+      "depth": 4,
+      "items": 100,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "items-1000-16k": {
+    "sha256": "043f883b9c7bfbf4ab1b9165b59c6f4cc1dd297b45e2ff75b8126dc1373473a6",
+    "bytes": 16384,
+    "records": 1,
+    "nodes": 1026,
+    "stringShare": 60.0,
+    "shape": {
+      "depth": 4,
+      "items": 1000,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "items-1000-256k": {
+    "sha256": "b2ecc78ae90a9b8ccd8a6d30b00d7aa2d15d8944f97e7920f7a3bbdae48632f0",
+    "bytes": 262144,
+    "records": 23,
+    "nodes": 23576,
+    "stringShare": 55.1,
+    "shape": {
+      "depth": 4,
+      "items": 1000,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "items-1000-4m": {
+    "sha256": "a0280198d73d0500678b14ea2adb75fe70f0eebabd6ca12c7157ef2025e7f2e5",
+    "bytes": 4194304,
+    "records": 374,
+    "nodes": 383351,
+    "stringShare": 54.9,
+    "shape": {
+      "depth": 4,
+      "items": 1000,
+      "fields": 8,
+      "values": "mixed"
+    }
+  },
+  "fields-2-16k": {
+    "sha256": "41b5af28c7b74823ef67fad781cda16996591eed893bc16e53c054caa055b30f",
+    "bytes": 16384,
+    "records": 82,
+    "nodes": 1395,
+    "stringShare": 39.4,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 2,
+      "values": "mixed"
+    }
+  },
+  "fields-2-256k": {
+    "sha256": "17685355991025cdd61a0043bb3d0d3eeae2ecb4d01a4c0a5e303a0be8f88d12",
+    "bytes": 262144,
+    "records": 1317,
+    "nodes": 22390,
+    "stringShare": 39.4,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 2,
+      "values": "mixed"
+    }
+  },
+  "fields-2-4m": {
+    "sha256": "3c1e8ab88156ced6d46a91db29bcfdea5ba48888bf53c68505dec0df6804bd86",
+    "bytes": 4194304,
+    "records": 21106,
+    "nodes": 358803,
+    "stringShare": 39.4,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 2,
+      "values": "mixed"
+    }
+  },
+  "fields-32-16k": {
+    "sha256": "c5840b6abb091d322ffe16b44d44f9a82cb99916e329aa5fdbde45460ea77a2a",
+    "bytes": 16384,
+    "records": 8,
+    "nodes": 857,
+    "stringShare": 31.7,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 32,
+      "values": "mixed"
+    }
+  },
+  "fields-32-256k": {
+    "sha256": "8f0ba619344d9cb3902a15b3b4c09f02b7569068c5027ae9b7f7bf48316937bf",
+    "bytes": 262144,
+    "records": 131,
+    "nodes": 14018,
+    "stringShare": 31.0,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 32,
+      "values": "mixed"
+    }
+  },
+  "fields-32-4m": {
+    "sha256": "d9b7a9effa62ddfc0a455bb53825a55bef1051c267e3b7420bf44481cbedb6dd",
+    "bytes": 4194304,
+    "records": 2105,
+    "nodes": 225236,
+    "stringShare": 30.9,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 32,
+      "values": "mixed"
+    }
+  },
+  "fields-128-16k": {
+    "sha256": "133ef0f30bda7160b36187a97f033ba78035061ddd1f96388fece498c4d88998",
+    "bytes": 16384,
+    "records": 2,
+    "nodes": 791,
+    "stringShare": 30.4,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 128,
+      "values": "mixed"
+    }
+  },
+  "fields-128-256k": {
+    "sha256": "fb5da265da07ae6b6ec67f6239cb038b34ccb6bc77e4ab2c98054f666919b173",
+    "bytes": 262144,
+    "records": 32,
+    "nodes": 12641,
+    "stringShare": 30.4,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 128,
+      "values": "mixed"
+    }
+  },
+  "fields-128-4m": {
+    "sha256": "3b71f34586a80e2a1208ab7d4aaded79a7e38e21414321d6db117ea8a2f9b0e4",
+    "bytes": 4194304,
+    "records": 523,
+    "nodes": 206586,
+    "stringShare": 29.6,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 128,
+      "values": "mixed"
+    }
+  },
+  "values-numeric-16k": {
+    "sha256": "95b03d2917bef0a25b876cffa203aabb218cb899b21f2f3457399a797d62ce68",
+    "bytes": 16384,
+    "records": 40,
+    "nodes": 1401,
+    "stringShare": 0.0,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "numeric"
+    }
+  },
+  "values-numeric-256k": {
+    "sha256": "1053c165293bd4183f7ef679575ec814c791fda8eb8f76bbcfea5e764ce77920",
+    "bytes": 262144,
+    "records": 651,
+    "nodes": 22786,
+    "stringShare": 0.0,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "numeric"
+    }
+  },
+  "values-numeric-4m": {
+    "sha256": "07652659a45823f6d59c980d3f4e7a1edbc3f3b5ec71d8adb68dc19c5f4b1ad3",
+    "bytes": 4194304,
+    "records": 10424,
+    "nodes": 364841,
+    "stringShare": 0.0,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "numeric"
+    }
+  },
+  "values-ascii-16k": {
+    "sha256": "946f0b7259e5eac6bee2107bb8fdcb0e74b19f6bbf1f45f8443c3162067f8646",
+    "bytes": 16384,
+    "records": 22,
+    "nodes": 771,
+    "stringShare": 58.2,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "ascii"
+    }
+  },
+  "values-ascii-256k": {
+    "sha256": "ac2afa4bdcb082278bf699f6d262f1b85d95ec923749fd4dff1eca243844f77c",
+    "bytes": 262144,
+    "records": 367,
+    "nodes": 12846,
+    "stringShare": 56.5,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "ascii"
+    }
+  },
+  "values-ascii-4m": {
+    "sha256": "4a14458878469df5d8f0270c98735712262533d25693c9bec6790a58c9304461",
+    "bytes": 4194304,
+    "records": 5885,
+    "nodes": 205976,
+    "stringShare": 56.4,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "ascii"
+    }
+  },
+  "values-escaped-16k": {
+    "sha256": "d5db02597d3f5f45454aee6a7733a1decd6474abb08f162f66c9c32fb802c982",
+    "bytes": 16384,
+    "records": 20,
+    "nodes": 701,
+    "stringShare": 59.7,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "escaped"
+    }
+  },
+  "values-escaped-256k": {
+    "sha256": "26e7e1b04b8ba14bef4b683874a75654b343b8a9d71bae9a6ad272ed59358169",
+    "bytes": 262144,
+    "records": 333,
+    "nodes": 11656,
+    "stringShare": 58.1,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "escaped"
+    }
+  },
+  "values-escaped-4m": {
+    "sha256": "e0092bfc267b8229352fb6614b595fd3aff9b7b01c1f73f547d61c59988412ac",
+    "bytes": 4194304,
+    "records": 5336,
+    "nodes": 186761,
+    "stringShare": 58.0,
+    "shape": {
+      "depth": 4,
+      "items": 10,
+      "fields": 8,
+      "values": "escaped"
+    }
+  }
+}

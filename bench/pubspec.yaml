@@ -1,0 +1,13 @@
+name: json_bench_data
+description: Generates the JSON documents used by the benchmark.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  crypto: 3.0.7
+
+dev_dependencies:
+  lints: 6.0.0
