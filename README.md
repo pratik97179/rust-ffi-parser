@@ -2,10 +2,10 @@
 
 A benchmark of JSON decoding strategies in Flutter, run on physical iOS and Android phones. It compares synchronous Dart, a Dart worker isolate and Rust through FFI.
 
-The project currently contains three parts. All three strategies decode to the same Dart objects. Nothing has been measured yet.
+The project currently contains three parts. All three strategies decode to the same Dart objects, and they can be measured on a phone. No results are published yet.
 
 - `app/`: a Flutter app with the three strategies, a Rust library and checks that their output matches
-- `bench/`: a generator for the JSON documents used by the benchmark
+- `bench/`: the JSON documents used by the benchmark, and the commands that run it and reduce its results
 - `dashboard/`: a website that shows the engineering journal of the project
 
 ## Requirements
@@ -97,6 +97,40 @@ dart run bin/verify.dart <output-folder>
 `datasets.lock.json` holds the SHA-256 hash and measured content of every document. Both commands fail if a document differs from it. After an intended change to the spec, run `generate` with `--update-lock`.
 
 Each record is a chain of nested objects that ends in one array. Depth counts the levels inside a record, not the array that holds the records. `stringShare` in the lock is the percentage of bytes inside string values.
+
+## Measure on a phone
+
+Run from `bench/`. Build the app first. This takes a clean working tree, because results from uncommitted changes are marked as exploratory.
+
+```bash
+dart run bin/build.dart <builds-folder>
+```
+
+The command prints the folder it made. It holds two builds: one for timings, and one that counts Rust allocations and is only used for native memory.
+
+```bash
+dart run bin/run.dart experiments/x0.json <phone> <build-folder> <results-folder>
+```
+
+`<phone>` is `ios:<device-id>` or `android:<serial-number>`. Keep the phone unlocked, connected to power and out of low power mode. Every reading uses a fresh app process, in a random order that the seed in the experiment file repeats. Progress and provisional medians appear while it runs.
+
+```bash
+dart run bin/reduce.dart <run-folder> <summary-file>
+```
+
+This checks the raw files and writes medians, 95% intervals, comparisons and crossovers. It rejects debug builds, unknown file versions and files that changed after the run. Add `--baseline=<run-folder>` with `--calibration=<summary-file>` to look for regressions.
+
+| Experiment | Purpose |
+|---|---|
+| `x0.json` | Compares plain Dart with itself, and live logging on with off, to find the noise floor |
+| `trial.json` | Measures every size once in every way, to see what a phone can finish and how long it takes |
+
+| Mode | What it measures |
+|---|---|
+| `latency` | Time from bytes to finished objects. Stages are timed separately |
+| `blocking` | Longest time the main isolate could not do other work |
+| `memory` | Peak memory of the process while decoding one document |
+| `native` | Peak bytes held by Rust while decoding one document |
 
 ## Journal website
 
