@@ -47,6 +47,7 @@ Future<void> main(List<String> args) => build(args, (input, output) async {
       'Cargo.toml',
       'Cargo.lock',
       'rust-toolchain.toml',
+      'src/encode.rs',
       'src/lib.rs',
     ])
       crate.resolve(file),

@@ -3,6 +3,8 @@
 //! Rust owns every buffer it returns. The caller must pass the result to
 //! [`jb_free`] exactly once after a successful call.
 
+mod encode;
+
 use std::panic::{UnwindSafe, catch_unwind};
 use std::sync::OnceLock;
 use std::time::Instant;
@@ -11,14 +13,17 @@ pub const STATUS_OK: i32 = 0;
 pub const STATUS_INVALID_ARGUMENT: i32 = 1;
 pub const STATUS_PANIC: i32 = 2;
 pub const STATUS_OUT_OF_MEMORY: i32 = 3;
+pub const STATUS_INVALID_JSON: i32 = 4;
 
 /// A buffer owned by Rust. `data` is null when there is nothing to free.
+/// `error_offset` is set only with [`STATUS_INVALID_JSON`].
 #[repr(C)]
 #[derive(Debug)]
 pub struct JbResult {
     pub data: *mut u8,
     pub len: usize,
     pub capacity: usize,
+    pub error_offset: usize,
 }
 
 impl JbResult {
@@ -26,6 +31,7 @@ impl JbResult {
         data: std::ptr::null_mut(),
         len: 0,
         capacity: 0,
+        error_offset: 0,
     };
 
     fn from_vec(bytes: Vec<u8>) -> Self {
@@ -34,6 +40,7 @@ impl JbResult {
             data: bytes.as_mut_ptr(),
             len: bytes.len(),
             capacity: bytes.capacity(),
+            error_offset: 0,
         }
     }
 }
@@ -51,34 +58,62 @@ pub extern "C" fn jb_now_ns() -> u64 {
     ORIGIN.get_or_init(Instant::now).elapsed().as_nanos() as u64
 }
 
-/// Copies `input` into a new Rust buffer and describes it in `out`.
+/// Parses `input` as JSON and describes the encoded document in `out`. The
+/// format is defined in `encode.rs`.
 ///
 /// # Safety
 /// `input` must be readable for `len` bytes, or may be null when `len` is 0.
 /// `out` must be null or valid for writing one `JbResult`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn jb_echo(input: *const u8, len: usize, out: *mut JbResult) -> i32 {
+pub unsafe extern "C" fn jb_decode(input: *const u8, len: usize, out: *mut JbResult) -> i32 {
     if out.is_null() {
         return STATUS_INVALID_ARGUMENT;
     }
     // SAFETY: `out` is non-null and the caller guarantees it is writable.
     unsafe { out.write(JbResult::EMPTY) };
-    if input.is_null() && len != 0 {
+    // The encoded buffer stores sizes as `u32`.
+    if (input.is_null() && len != 0) || u32::try_from(len).is_err() {
         return STATUS_INVALID_ARGUMENT;
     }
     guard(move || {
-        let mut bytes = Vec::new();
-        if bytes.try_reserve_exact(len).is_err() {
-            return STATUS_OUT_OF_MEMORY;
-        }
-        if len != 0 {
+        let text: &[u8] = if len == 0 {
+            &[]
+        } else {
             // SAFETY: `input` is non-null and readable for `len` bytes.
-            bytes.extend_from_slice(unsafe { std::slice::from_raw_parts(input, len) });
-        }
+            unsafe { std::slice::from_raw_parts(input, len) }
+        };
+        let (status, result) = match serde_json::from_slice(text) {
+            Ok(value) => {
+                let mut bytes = Vec::new();
+                if bytes.try_reserve(len).is_err() {
+                    return STATUS_OUT_OF_MEMORY;
+                }
+                encode::encode(&value, &mut bytes);
+                (STATUS_OK, JbResult::from_vec(bytes))
+            }
+            Err(error) => {
+                let error_offset = offset_of(&error, text);
+                let result = JbResult {
+                    error_offset,
+                    ..JbResult::EMPTY
+                };
+                (STATUS_INVALID_JSON, result)
+            }
+        };
         // SAFETY: checked above.
-        unsafe { out.write(JbResult::from_vec(bytes)) };
-        STATUS_OK
+        unsafe { out.write(result) };
+        status
     })
+}
+
+/// Turns the line and column of a parser error into a byte offset.
+fn offset_of(error: &serde_json::Error, text: &[u8]) -> usize {
+    let line_start: usize = text
+        .split_inclusive(|byte| *byte == b'\n')
+        .take(error.line().saturating_sub(1))
+        .map(<[u8]>::len)
+        .sum();
+    (line_start + error.column().saturating_sub(1)).min(text.len())
 }
 
 /// Releases a buffer returned by this library and clears `result`, so a

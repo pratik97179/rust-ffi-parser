@@ -1,10 +1,10 @@
 # rust-ffi-parser
 
-A benchmark of JSON decoding strategies in Flutter, run on physical iOS and Android phones. It will compare synchronous Dart, a Dart worker isolate and Rust through FFI.
+A benchmark of JSON decoding strategies in Flutter, run on physical iOS and Android phones. It compares synchronous Dart, a Dart worker isolate and Rust through FFI.
 
-The project currently contains three parts. Decoding is not implemented yet.
+The project currently contains three parts. All three strategies decode to the same Dart objects. Nothing has been measured yet.
 
-- `app/`: a Flutter app that calls a Rust library in release builds and checks the boundary between them
+- `app/`: a Flutter app with the three strategies, a Rust library and checks that their output matches
 - `bench/`: a generator for the JSON documents used by the benchmark
 - `dashboard/`: a website that shows the engineering journal of the project
 
@@ -42,7 +42,29 @@ Add `--no-codesign` to check the iOS build without signing. The iOS Simulator an
 flutter run --release -d <device-id>
 ```
 
-The app runs the boundary checks, lists them on screen and prints them to the console.
+The app checks the boundary to Rust and compares the output of every strategy for all 44 benchmark documents. It lists the results on screen and prints them to the console. It generates each document itself and compares the hash with the lock file, so nothing needs to be copied to the phone.
+
+## Strategies
+
+| Strategy | How it decodes |
+|---|---|
+| `dart_sync` | `utf8.decode` and `jsonDecode` on the main isolate |
+| `dart_worker` | The same code on one long-lived isolate, which sends the objects back |
+| `rust_ffi` | `serde_json` parses and writes a flat buffer, then Dart builds the objects on the main isolate |
+
+A fourth combination, `rust_worker`, runs the Rust strategy on the worker isolate. It is a control that separates the effect of the parser from the effect of the thread, and it is only used with the reference shape.
+
+Output must match exactly: the same types, key order, text and double bits. The two parsers differ on a few unusual inputs, which never appear in the benchmark documents:
+
+| Input | Dart | Rust |
+|---|---|---|
+| `-0` | Integer 0 | Double -0.0 |
+| Number too large for a double, such as `1e400` | Infinity | Error |
+| Half of a surrogate pair, such as `"\ud800"` | Accepted | Error |
+| Byte order mark before the document | Accepted | Error |
+| 128 or more nested levels | Accepted | Error |
+
+The buffer format is described in `app/native/src/encode.rs`.
 
 ## Check the code
 

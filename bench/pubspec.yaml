@@ -11,3 +11,9 @@ dependencies:
 
 dev_dependencies:
   lints: 6.0.0
+
+# Lets the app read the spec and the lock.
+flutter:
+  assets:
+    - datasets.json
+    - datasets.lock.json
