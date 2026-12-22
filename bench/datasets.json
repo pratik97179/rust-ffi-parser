@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "seed": 370112,
+  "reference": { "depth": 4, "items": 10, "fields": 8, "values": "mixed" },
+  "sizes": {
+    "1k": 1024,
+    "4k": 4096,
+    "16k": 16384,
+    "64k": 65536,
+    "256k": 262144,
+    "1m": 1048576,
+    "4m": 4194304,
+    "16m": 16777216
+  },
+  "shapeSizes": ["16k", "256k", "4m"],
+  "variations": {
+    "depth": [2, 16, 64],
+    "items": [1, 100, 1000],
+    "fields": [2, 32, 128],
+    "values": ["numeric", "ascii", "escaped"]
+  }
+}

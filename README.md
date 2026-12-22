@@ -2,9 +2,10 @@
 
 A benchmark of JSON decoding strategies in Flutter, run on physical iOS and Android phones. It will compare synchronous Dart, a Dart worker isolate and Rust through FFI.
 
-The project currently contains two parts. Decoding is not implemented yet.
+The project currently contains three parts. Decoding is not implemented yet.
 
 - `app/`: a Flutter app that calls a Rust library in release builds and checks the boundary between them
+- `bench/`: a generator for the JSON documents used by the benchmark
 - `dashboard/`: a website that shows the engineering journal of the project
 
 ## Requirements
@@ -43,21 +44,37 @@ flutter run --release -d <device-id>
 
 The app runs the boundary checks, lists them on screen and prints them to the console.
 
-## Test
+## Check the code
 
 Run from `app/`:
 
 ```bash
 flutter analyze
-flutter test
 ```
 
 Run from `app/native/`:
 
 ```bash
-cargo clippy --all-targets -- -D warnings
-cargo test
+cargo clippy --target aarch64-apple-ios -- -D warnings
 ```
+
+## Benchmark documents
+
+`bench/datasets.json` describes 44 documents: one shape at eight sizes from 1 KB to 16 MB, and 12 variations of that shape at three sizes. They take about 73 MB and are not committed.
+
+Run from `bench/`:
+
+```bash
+dart run bin/generate.dart <output-folder>
+```
+
+```bash
+dart run bin/verify.dart <output-folder>
+```
+
+`datasets.lock.json` holds the SHA-256 hash and measured content of every document. Both commands fail if a document differs from it. After an intended change to the spec, run `generate` with `--update-lock`.
+
+Each record is a chain of nested objects that ends in one array. Depth counts the levels inside a record, not the array that holds the records. `stringShare` in the lock is the percentage of bytes inside string values.
 
 ## Journal website
 
@@ -82,11 +99,5 @@ Then open <http://localhost:8000>.
 | `build` | Runs the check, then writes the website data |
 
 A mistake in a published entry is fixed with a new entry of kind `correction` that names the original. The website shows both.
-
-Run the tests:
-
-```bash
-node --test dashboard/test/journal.test.mjs
-```
 
 The website uses the Host Grotesk font under the SIL Open Font License. The licence is in `dashboard/fonts/OFL.txt`.

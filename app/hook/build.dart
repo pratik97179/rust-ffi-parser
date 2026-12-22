@@ -59,21 +59,19 @@ String _rustTarget(CodeConfig code) =>
         'aarch64-apple-ios',
       (OS.android, Architecture.arm64) => 'aarch64-linux-android',
       (OS.android, Architecture.arm) => 'armv7-linux-androideabi',
-      // Host build used by `flutter test`.
-      (OS.macOS, Architecture.arm64) => 'aarch64-apple-darwin',
       (final os, final architecture) => throw BuildError(
         message: 'Unsupported target: $os $architecture',
       ),
     };
 
 Map<String, String> _cargoEnvironment(CodeConfig code, String triple) {
+  final variable = triple.toUpperCase().replaceAll('-', '_');
   switch (code.targetOS) {
     case OS.android:
       final compiler = code.cCompiler?.compiler;
       if (compiler == null) {
         throw BuildError(message: 'The Android NDK compiler was not found.');
       }
-      final variable = triple.toUpperCase().replaceAll('-', '_');
       final clangTarget = triple.replaceFirst('armv7-', 'armv7a-');
       final api = code.android.targetNdkApi;
       return {
@@ -85,15 +83,11 @@ Map<String, String> _cargoEnvironment(CodeConfig code, String triple) {
       final version = code.iOS.deploymentVersion;
       return {
         'IPHONEOS_DEPLOYMENT_TARGET': '${version.major}.${version.minor}',
-        ..._appleLinkFlags(triple),
+        // Leaves room for Flutter to rewrite the library's install name.
+        'CARGO_TARGET_${variable}_RUSTFLAGS':
+            '-Clink-arg=-Wl,-headerpad_max_install_names',
       };
     default:
-      return _appleLinkFlags(triple);
+      return const {};
   }
 }
-
-/// Leaves room for Flutter to rewrite the library's install name.
-Map<String, String> _appleLinkFlags(String triple) => {
-  'CARGO_TARGET_${triple.toUpperCase().replaceAll('-', '_')}_RUSTFLAGS':
-      '-Clink-arg=-Wl,-headerpad_max_install_names',
-};
