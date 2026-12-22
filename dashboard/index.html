@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Decoding JSON in Flutter</title>
+    <meta
+      name="description"
+      content="An engineering journal comparing plain Dart, a worker isolate and Rust for decoding JSON in Flutter."
+    />
+    <link rel="icon" href="data:," />
+    <link
+      rel="preload"
+      href="fonts/host-grotesk.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="css/chamber.css" />
+    <link rel="stylesheet" href="css/journal.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <canvas
+      id="cv"
+      role="img"
+      aria-label="Drawing of the current section"
+    ></canvas>
+    <div id="tags"></div>
+    <div id="fx"></div>
+    <div class="cor tl"><span id="c1"></span><i></i><span id="c2"></span></div>
+    <div class="cor tr" id="c3"></div>
+    <nav id="sec" aria-label="Sections"></nav>
+    <main>
+      <div id="say" aria-live="polite">
+        <noscript><h1>This page needs JavaScript</h1></noscript>
+      </div>
+      <section id="right" aria-label="Details"></section>
+      <section id="left" aria-label="Context"></section>
+      <div id="dial"></div>
+    </main>
+    <div id="fs">
+      <div id="sc"><div class="d3" id="d3"></div></div>
+    </div>
+    <div id="pc" role="group" aria-label="Playback and view"></div>
+  </body>
+</html>
