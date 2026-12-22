@@ -61,9 +61,7 @@ function openPage(day, phone) {
 function pageHeight(day, phone) {
   const count = day.entries.length;
   if (phone) return 2 + count * 0.5;
-  return fitsOnPage(day)
-    ? [3.1, 4.3, 5.5, 5.5][count - 1]
-    : 1.5 + count * 0.56;
+  return fitsOnPage(day) ? [3.1, 4.3, 5.5, 5.5][count - 1] : 1.5 + count * 0.56;
 }
 
 export function journalScene() {
