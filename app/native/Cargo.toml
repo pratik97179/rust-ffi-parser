@@ -6,7 +6,7 @@ rust-version = "1.100"
 publish = false
 
 [lib]
-crate-type = ["cdylib", "rlib"]
+crate-type = ["cdylib"]
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

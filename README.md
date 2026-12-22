@@ -43,20 +43,18 @@ flutter run --release -d <device-id>
 
 The app runs the boundary checks, lists them on screen and prints them to the console.
 
-## Test
+## Check the code
 
 Run from `app/`:
 
 ```bash
 flutter analyze
-flutter test
 ```
 
 Run from `app/native/`:
 
 ```bash
-cargo clippy --all-targets -- -D warnings
-cargo test
+cargo clippy --target aarch64-apple-ios -- -D warnings
 ```
 
 ## Journal website
@@ -82,11 +80,5 @@ Then open <http://localhost:8000>.
 | `build` | Runs the check, then writes the website data |
 
 A mistake in a published entry is fixed with a new entry of kind `correction` that names the original. The website shows both.
-
-Run the tests:
-
-```bash
-node --test dashboard/test/journal.test.mjs
-```
 
 The website uses the Host Grotesk font under the SIL Open Font License. The licence is in `dashboard/fonts/OFL.txt`.

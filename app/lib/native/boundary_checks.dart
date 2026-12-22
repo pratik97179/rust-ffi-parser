@@ -8,8 +8,7 @@ typedef CheckResult = ({String name, bool passed, String detail});
 
 const _mebibyte = 1024 * 1024;
 
-/// Checks the Dart to Rust boundary. The app runs these in release builds,
-/// where `flutter test` cannot.
+/// Checks the Dart to Rust boundary inside the running app.
 final Map<String, String Function()> boundaryChecks = {
   'Clock': () {
     final start = nowNs();
