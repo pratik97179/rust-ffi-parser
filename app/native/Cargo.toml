@@ -8,6 +8,10 @@ publish = false
 [lib]
 crate-type = ["cdylib"]
 
+[dependencies]
+# Key order and correctly rounded doubles are needed to match Dart.
+serde_json = { version = "=1.0.157", features = ["float_roundtrip", "preserve_order"] }
+
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
 

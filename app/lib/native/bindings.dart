@@ -5,6 +5,7 @@ import 'package:ffi/ffi.dart';
 
 const statusOk = 0;
 const statusPanic = 2;
+const statusInvalidJson = 4;
 
 final class _JbResult extends Struct {
   external Pointer<Uint8> data;
@@ -14,6 +15,9 @@ final class _JbResult extends Struct {
 
   @Size()
   external int capacity;
+
+  @Size()
+  external int errorOffset;
 }
 
 /// Nanoseconds from a monotonic clock shared by every isolate.
@@ -25,15 +29,20 @@ external int nowNs();
 external int panicProbe();
 
 @Native<Int32 Function(Pointer<Uint8>, Size, Pointer<_JbResult>)>(
-  symbol: 'jb_echo',
+  symbol: 'jb_decode',
 )
-external int _echo(Pointer<Uint8> input, int length, Pointer<_JbResult> out);
+external int _decode(Pointer<Uint8> input, int length, Pointer<_JbResult> out);
 
 @Native<Void Function(Pointer<_JbResult>)>(symbol: 'jb_free')
 external void _free(Pointer<_JbResult> result);
 
-/// Sends [bytes] to Rust and returns the copy that comes back.
-Uint8List echo(Uint8List bytes) {
+/// Parses the JSON text in [bytes] with Rust and passes the encoded document
+/// to [read].
+///
+/// The encoded document is native memory that is released when [read] returns,
+/// so [read] must copy whatever it keeps. Throws a [FormatException] when
+/// [bytes] are not valid JSON.
+T decodeNative<T>(Uint8List bytes, T Function(Uint8List encoded) read) {
   // calloc leaves `data` null, so freeing is safe if the call fails.
   final result = calloc<_JbResult>();
   Pointer<Uint8> input = nullptr;
@@ -42,11 +51,12 @@ Uint8List echo(Uint8List bytes) {
       input = malloc<Uint8>(bytes.length);
       input.asTypedList(bytes.length).setAll(0, bytes);
     }
-    final status = _echo(input, bytes.length, result);
+    final status = _decode(input, bytes.length, result);
+    if (status == statusInvalidJson) {
+      throw FormatException('Invalid JSON', null, result.ref.errorOffset);
+    }
     if (status != statusOk) throw NativeException(status);
-    final length = result.ref.length;
-    if (length == 0) return Uint8List(0);
-    return Uint8List.fromList(result.ref.data.asTypedList(length));
+    return read(result.ref.data.asTypedList(result.ref.length));
   } finally {
     _free(result);
     calloc.free(result);
