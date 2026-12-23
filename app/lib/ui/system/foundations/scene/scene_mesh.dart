@@ -77,75 +77,136 @@ class SceneMesh {
     indices: Uint16List.sublistView(_indices, 0, _indexCount),
   );
 
+  /// The eight projected corners of a box. Bit 0 of the index stands for the
+  /// right side, bit 1 for the top and bit 2 for the front.
+  final _corners = Float64List(16);
+
   /// Adds the sides that face the eye. Each has a thin bright edge, which makes
   /// the box look slightly rounded.
-  void addBox(VisibleBox box, Projection view) {
-    final x0 = box.x - box.width / 2, x1 = box.x + box.width / 2;
-    final y0 = box.y - box.height / 2, y1 = box.y + box.height / 2;
-    final z0 = box.z - box.depth / 2, z1 = box.z + box.depth / 2;
-    final edge = min(
-      _widestEdge,
-      min(box.width, min(box.height, box.depth)) * 0.16,
+  ///
+  /// With [isPlain], only the top has that edge.
+  void addBox(VisibleBox box, Projection view, {required bool isPlain}) {
+    final width = box.width, height = box.height, depth = box.depth;
+    final x0 = box.x - width / 2, x1 = x0 + width;
+    final y0 = box.y - height / 2, y1 = y0 + height;
+    final z0 = box.z - depth / 2, z1 = z0 + depth;
+    var unit = 0.0;
+    for (var i = 0; i < 8; i++) {
+      unit = view.project(
+        i & 1 == 0 ? x0 : x1,
+        i & 2 == 0 ? y0 : y1,
+        i & 4 == 0 ? z0 : z1,
+      );
+      _corners
+        ..[i * 2] = view.px
+        ..[i * 2 + 1] = view.py;
+    }
+    final edge = min(_widestEdge, min(width, min(height, depth)) * 0.16);
+    final inset = edge * unit > 0.5 ? edge : 0.0;
+    final u = inset / width, w = inset / depth;
+    final v = isPlain ? 0.0 : inset / height;
+    final sideU = isPlain ? 0.0 : u, sideW = isPlain ? 0.0 : w;
+
+    if (view.eyeX > x1) _side(box, _dark, 1, 3, 7, 5, v, sideW);
+    if (view.eyeX < x0) _side(box, _left, 0, 2, 6, 4, v, sideW);
+    if (view.eyeZ > z1) _side(box, _front, 4, 6, 7, 5, v, sideU);
+    if (view.eyeZ < z0) _side(box, _dark, 0, 2, 3, 1, v, sideU);
+    if (view.eyeY > y1) _side(box, _top, 2, 3, 7, 6, u, w);
+  }
+
+  /// Adds the side between four corners, given in order. [first] is the width
+  /// of the bright edge as a share of the way from [a] to [b], and [second]
+  /// from [a] to [d].
+  void _side(
+    VisibleBox box,
+    double light,
+    int a,
+    int b,
+    int c,
+    int d,
+    double first,
+    double second,
+  ) {
+    if (first > 0) {
+      _reserve();
+      _add(_corners[a * 2], _corners[a * 2 + 1]);
+      _add(_corners[b * 2], _corners[b * 2 + 1]);
+      _add(_corners[c * 2], _corners[c * 2 + 1]);
+      _add(_corners[d * 2], _corners[d * 2 + 1]);
+      _quad(box.color(light + _edge));
+    }
+    _reserve();
+    _addInside(a, b, d, first, second);
+    _addInside(b, a, c, first, second);
+    _addInside(c, d, b, first, second);
+    _addInside(d, c, a, first, second);
+    _quad(box.color(light));
+  }
+
+  /// Adds the point that lies a little way from one corner towards both of its
+  /// neighbors. Sides are small, so perspective makes no visible difference.
+  void _addInside(int from, int one, int other, double first, double second) {
+    final x = _corners[from * 2], y = _corners[from * 2 + 1];
+    _add(
+      x + (_corners[one * 2] - x) * first + (_corners[other * 2] - x) * second,
+      y +
+          (_corners[one * 2 + 1] - y) * first +
+          (_corners[other * 2 + 1] - y) * second,
     );
-    final unit = view.project(box.x, box.y, box.z);
-    final layers = edge * unit > 0.5 ? 2 : 1;
+  }
 
-    void side(double light, void Function(double inset) corners) {
-      if (layers == 2) {
-        corners(0);
-        _quad(box.color(light + _edge));
-      }
-      corners(layers == 2 ? edge : 0);
-      _quad(box.color(light));
-    }
-
-    void flatX(double x, double e) {
-      _corner(view, x, y0 + e, z0 + e);
-      _corner(view, x, y1 - e, z0 + e);
-      _corner(view, x, y1 - e, z1 - e);
-      _corner(view, x, y0 + e, z1 - e);
-    }
-
-    void flatZ(double z, double e) {
-      _corner(view, x0 + e, y0 + e, z);
-      _corner(view, x0 + e, y1 - e, z);
-      _corner(view, x1 - e, y1 - e, z);
-      _corner(view, x1 - e, y0 + e, z);
-    }
-
-    if (view.eyeX > x1) side(_dark, (e) => flatX(x1, e));
-    if (view.eyeX < x0) side(_left, (e) => flatX(x0, e));
-    if (view.eyeZ > z1) side(_front, (e) => flatZ(z1, e));
-    if (view.eyeZ < z0) side(_dark, (e) => flatZ(z0, e));
-    if (view.eyeY > y1) {
-      side(_top, (e) {
-        _corner(view, x0 + e, y1, z0 + e);
-        _corner(view, x1 - e, y1, z0 + e);
-        _corner(view, x1 - e, y1, z1 - e);
-        _corner(view, x0 + e, y1, z1 - e);
-      });
-    }
+  void _add(double x, double y) {
+    _points[_pointCount * 2] = x;
+    _points[_pointCount * 2 + 1] = y;
+    _pointCount++;
   }
 
   void addPolygon(List<Offset> points, int color) {
-    final first = _pointCount;
     for (final point in points) {
-      _reserve();
-      _points[_pointCount * 2] = point.dx;
-      _points[_pointCount * 2 + 1] = point.dy;
-      _colors[_pointCount++] = color;
+      addPoint(point.dx, point.dy);
     }
-    for (var i = 1; i < points.length - 1; i++) {
+    closePolygon(points.length, color);
+  }
+
+  /// Adds a corner of the polygon that [closePolygon] finishes.
+  void addPoint(double x, double y) {
+    _reserve();
+    _add(x, y);
+  }
+
+  /// Fills the outline that the last [count] points form.
+  void closePolygon(int count, int color) {
+    final first = _pointCount - count;
+    _colors.fillRange(first, _pointCount, color);
+    for (var i = 1; i < count - 1; i++) {
       _triangle(first, first + i, first + i + 1);
     }
   }
 
-  void _corner(Projection view, double x, double y, double z) {
-    _reserve();
-    view.project(x, y, z);
-    _points[_pointCount * 2] = view.px;
-    _points[_pointCount * 2 + 1] = view.py;
-    _pointCount++;
+  /// Fills the space between two outlines, from one color to the other.
+  void addRing(
+    List<Offset> inner,
+    int innerColor,
+    List<Offset> outer,
+    int outerColor,
+  ) {
+    for (var i = 0; i < inner.length; i++) {
+      final next = (i + 1) % inner.length;
+      final first = _pointCount;
+      _reserve();
+      for (final (point, color) in [
+        (inner[i], innerColor),
+        (inner[next], innerColor),
+        (outer[next], outerColor),
+        (outer[i], outerColor),
+      ]) {
+        _points[_pointCount * 2] = point.dx;
+        _points[_pointCount * 2 + 1] = point.dy;
+        _colors[_pointCount++] = color;
+      }
+      _triangle(first, first + 1, first + 2);
+      _triangle(first, first + 2, first + 3);
+    }
   }
 
   /// Joins the last four corners.

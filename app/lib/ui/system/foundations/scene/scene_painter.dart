@@ -26,6 +26,7 @@ class ScenePainter extends CustomPainter {
   final void Function(Canvas canvas, Projection view) tagPainter;
 
   final _mesh = SceneMesh();
+  final _ground = SceneMesh();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -35,26 +36,20 @@ class ScenePainter extends CustomPainter {
     if (size.isEmpty || controller.frame.isEmpty) return;
     final camera = controller.camera;
     final view = Projection(camera, size, controller.frame);
-    final shadow = Path();
+    final shadows = <List<Offset>>[];
     _mesh.clear();
     for (final group in controller.groups) {
-      _addGroup(group, view, shadow, camera.x);
+      _addGroup(group, view, shadows, camera.x);
     }
-    canvas
-      ..drawPath(
-        shadow,
-        Paint()
-          ..color = Color.lerp(background, Tone.shade.color, 0.18)!
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
-      )
-      ..drawVertices(_mesh.build(), BlendMode.dst, Paint());
+    _drawGround(canvas, shadows);
+    canvas.drawVertices(_mesh.build(), BlendMode.dst, Paint());
     tagPainter(canvas, view);
   }
 
   void _addGroup(
     SceneGroup group,
     Projection view,
-    Path ground,
+    List<List<Offset>> ground,
     double center,
   ) {
     final visible = <VisibleBox>[];
@@ -77,67 +72,126 @@ class ScenePainter extends CustomPainter {
         _addShadow(group, visible[j], view, ground);
       }
       for (var j = i; j < end; j++) {
-        _mesh.addBox(visible[j], view);
+        _mesh.addBox(visible[j], view, isPlain: visible.length > _crowd);
       }
       i = end;
     }
   }
 
+  /// Groups with more boxes than this are drawn with less detail.
+  static const _crowd = 300;
+
   static const _groundLevel = -1.0;
+
+  // How far the soft edge of a shadow reaches in and out, in pixels.
+  static const _softInside = 5.0;
+  static const _softOutside = 11.0;
+
+  /// Draws shadows with a soft edge that fades into the background. A blur
+  /// would look the same, but takes slow phones longer than all the blocks.
+  void _drawGround(Canvas canvas, List<List<Offset>> shadows) {
+    final dark = Color.lerp(
+      background,
+      Tone.shade.color,
+      _shadowStrength,
+    )!.toARGB32();
+    final light = background.toARGB32();
+    _ground.clear();
+    final cores = <List<Offset>>[];
+    for (final shadow in shadows) {
+      final center =
+          shadow.reduce((sum, point) => sum + point) / shadow.length.toDouble();
+      List<Offset> grown(double pixels) => [
+        for (final point in shadow)
+          point + (point - center) / (point - center).distance * pixels,
+      ];
+      final core = grown(-_softInside);
+      _ground.addRing(core, dark, grown(_softOutside), light);
+      cores.add(core);
+    }
+    // Drawn last, so that no fading edge covers another shadow.
+    for (final core in cores) {
+      _ground.addPolygon(core, dark);
+    }
+    canvas.drawVertices(_ground.build(), BlendMode.dst, Paint());
+  }
+
+  static const _shadowStrength = 0.18;
+
+  /// The light comes from the front left, so shadows fall to the back right.
+  static const _shadowRight = 0.42;
+  static const _shadowBack = 0.5;
+
+  /// The outline of a shadow has six corners. Each belongs to the lower or
+  /// upper end of the box, and to one of its sides.
+  static const _outline = [
+    (isHigh: false, isRight: false, isFront: true),
+    (isHigh: false, isRight: true, isFront: true),
+    (isHigh: true, isRight: true, isFront: true),
+    (isHigh: true, isRight: true, isFront: false),
+    (isHigh: true, isRight: false, isFront: false),
+    (isHigh: false, isRight: false, isFront: false),
+  ];
 
   void _addShadow(
     SceneGroup group,
     VisibleBox box,
     Projection view,
-    Path ground,
+    List<List<Offset>> ground,
   ) {
-    if (box.opacity < 0.9 || box.height < 0.02) return;
+    if (box.opacity < 0.9 || box.height < _leastHeight) return;
     final on = box.on;
-    if (on == null) {
-      final points = _shadowOf(box, _groundLevel);
-      ground.addPolygon([
-        for (final (x, z) in points) _at(view, x, _groundLevel, z),
-      ], true);
-      return;
+    final now = group.now;
+    var level = _groundLevel;
+    var left = double.negativeInfinity, right = double.infinity;
+    var back = double.negativeInfinity, front = double.infinity;
+    final f = (on ?? 0) * SceneGroup.stride;
+    if (on != null) {
+      // A shadow ends where the box below it ends.
+      level = now[f + 1] + now[f + 4] / 2;
+      left = now[f] - now[f + 3] / 2;
+      right = now[f] + now[f + 3] / 2;
+      back = now[f + 2] - now[f + 5] / 2;
+      front = now[f + 2] + now[f + 5] / 2;
     }
-    const stride = SceneGroup.stride;
-    final f = on * stride, now = group.now;
-    final level = now[f + 1] + now[f + 4] / 2;
-    final halfWidth = now[f + 3] / 2, halfDepth = now[f + 5] / 2;
-    // A shadow ends where the box below it ends.
-    _mesh.addPolygon([
-      for (final (x, z) in _shadowOf(box, level))
-        _at(
-          view,
-          x.clamp(now[f] - halfWidth, now[f] + halfWidth),
-          level,
-          z.clamp(now[f + 2] - halfDepth, now[f + 2] + halfDepth),
-        ),
-    ], packColor(now[f + 6], now[f + 7], now[f + 8], 0.74, now[f + 9]));
-  }
-
-  static Offset _at(Projection view, double x, double y, double z) {
-    view.project(x, y, z);
-    return Offset(view.px, view.py);
-  }
-
-  /// The outline of a shadow on a level surface. The light comes from the
-  /// front left, so shadows fall to the back right.
-  static List<(double, double)> _shadowOf(VisibleBox box, double level) {
-    const right = 0.42, back = 0.5;
+    final halfWidth = box.width / 2, halfDepth = box.depth / 2;
     final low = max(0.0, box.y - box.height / 2 - level);
     final high = max(0.0, box.y + box.height / 2 - level);
-    final x0 = box.x - box.width / 2, x1 = box.x + box.width / 2;
-    final z0 = box.z - box.depth / 2, z1 = box.z + box.depth / 2;
-    return [
-      (x0 + low * right, z1 - low * back),
-      (x1 + low * right, z1 - low * back),
-      (x1 + high * right, z1 - high * back),
-      (x1 + high * right, z0 - high * back),
-      (x0 + high * right, z0 - high * back),
-      (x0 + low * right, z0 - low * back),
-    ];
+    final points = on == null ? <Offset>[] : null;
+    for (var i = 0; i < _outline.length; i++) {
+      final corner = _outline[i];
+      final rise = corner.isHigh ? high : low;
+      final x =
+          box.x +
+          (corner.isRight ? halfWidth : -halfWidth) +
+          rise * _shadowRight;
+      final z =
+          box.z +
+          (corner.isFront ? halfDepth : -halfDepth) -
+          rise * _shadowBack;
+      view.project(
+        x < left ? left : (x > right ? right : x),
+        level,
+        z < back ? back : (z > front ? front : z),
+      );
+      if (points == null) {
+        _mesh.addPoint(view.px, view.py);
+      } else {
+        points.add(Offset(view.px, view.py));
+      }
+    }
+    if (points != null) {
+      ground.add(points);
+    } else {
+      _mesh.closePolygon(
+        _outline.length,
+        packColor(now[f + 6], now[f + 7], now[f + 8], 0.74, now[f + 9]),
+      );
+    }
   }
+
+  /// Boxes lower than this have no shadow that anyone could see.
+  static const _leastHeight = 0.07;
 
   @override
   bool shouldRepaint(ScenePainter old) =>

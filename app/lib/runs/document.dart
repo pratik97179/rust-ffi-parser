@@ -102,6 +102,11 @@ class Document {
   /// The number of values before each record, and in the whole document.
   final Int32List _firstValues;
 
+  /// Values that were asked for before. Scenes ask for the same ones in every
+  /// frame, and finding one means decoding its record.
+  final _known = <int, DocumentValue>{};
+  static const _mostKnown = 4096;
+
   int _record = -1;
   var _values = const <DocumentValue>[];
 
@@ -109,6 +114,13 @@ class Document {
   int get length => _firstValues.last;
 
   DocumentValue operator [](int index) {
+    final known = _known[index];
+    if (known != null) return known;
+    if (_known.length >= _mostKnown) _known.clear();
+    return _known[index] = _find(index);
+  }
+
+  DocumentValue _find(int index) {
     var low = 0, high = _firstValues.length - 2;
     while (low < high) {
       final middle = (low + high + 1) ~/ 2;

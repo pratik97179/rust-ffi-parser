@@ -6,9 +6,11 @@ import '../../bench/scenes/file_scene.dart';
 import '../../bench/scenes/layer_scene.dart';
 import '../../bench/scenes/shelf_scene.dart';
 import '../../bench/scenes/tray_scene.dart';
+import '../../system/foundations/scene/scene_box.dart';
 import '../../system/foundations/scene/scene_camera.dart';
 import '../../system/foundations/scene/scene_controller.dart';
 import 'bench_model.dart';
+import 'tray_wave.dart';
 
 /// Keeps the scene in step with the model. The scenes of all tabs stand in one
 /// room, and the camera walks between them.
@@ -27,9 +29,26 @@ class Room {
   RunLayer? _shownLayer;
   FileLevel _shownLevel = FileLevel.file;
   final _filled = {for (final strategy in Strategy.values) strategy: 0.0};
-  final _waves = <_Wave>[];
+  final _waves = <TrayWave>[];
 
   void dispose() => scene.dispose();
+
+  /// What each group was last laid out from.
+  final _sources = <String, Object?>{};
+
+  /// Lays out a group again, unless it would look the same. [source] holds
+  /// everything that the boxes depend on.
+  void _put(
+    String name,
+    Object source,
+    List<SceneBox> Function() boxes, {
+    SceneOrigin Function(SceneBox box)? from,
+    double Function(int index)? wait,
+  }) {
+    if (_sources[name] == source) return;
+    _sources[name] = source;
+    scene.put(name, boxes(), from: from, wait: wait);
+  }
 
   /// Lays out the scene of the present tab again.
   void sync() {
@@ -56,7 +75,7 @@ class Room {
       case BenchTab.layers:
         _syncLayers(isNewTab: isNewTab);
       case BenchTab.file:
-        _syncFile();
+        _syncFile(isNewTab: isNewTab);
       case BenchTab.history:
         scene
           ..put('shelf', ShelfScene.boxes(_model.experiment))
@@ -108,9 +127,18 @@ class Room {
       for (final strategy in Strategy.values)
         strategy: _model.progressOf(strategy)?.filled ?? 0.0,
     };
-    scene
-      ..put('trays', TrayScene.boxes(_model.document, hasRun ? filled : null))
-      ..tags = TrayScene.tags();
+    // Only whole blocks count, so most frames leave the trays as they are.
+    final steps = [
+      for (final share in filled.values) (share * TrayScene.blocks).ceil(),
+    ];
+    _put('trays', (
+      _model.document,
+      hasRun,
+      steps[0],
+      steps[1],
+      steps[2],
+    ), () => TrayScene.boxes(_model.document, hasRun ? filled : null));
+    scene.tags = TrayScene.tags();
     for (final strategy in Strategy.values) {
       final before = (_filled[strategy]! * TrayScene.blocks).ceil();
       final after = filled[strategy]! * TrayScene.blocks;
@@ -154,12 +182,11 @@ class Room {
       ..look(pose);
   }
 
-  void _syncFile() {
+  void _syncFile({required bool isNewTab}) {
     final document = _model.document;
     if (document == null) {
-      scene
-        ..put('file', const [])
-        ..tags = const [];
+      _put('file', 'none', () => const []);
+      scene.tags = const [];
       return;
     }
     final cursor = _model.cursor;
@@ -167,23 +194,32 @@ class Room {
     final before = _shownLevel;
     final isNewLevel = cursor.level != before;
     _shownLevel = cursor.level;
-    scene
-      ..put(
-        'file',
-        file.boxes(),
-        from: isNewLevel ? file.originFrom(before) : null,
-        wait: isNewLevel
-            ? (index) => (index * 0.0006).clamp(0, 0.16).toDouble()
-            : null,
-      )
-      ..tags = file.tags()
-      ..look(
-        scene.target.copyWith(
-          x: file.view.x,
-          z: file.view.z,
-          distance: file.view.distance,
-        ),
-      );
+    final source = (
+      document,
+      cursor.level,
+      cursor.part,
+      cursor.block,
+      cursor.value,
+      _model.strategy,
+    );
+    if (_sources['file'] != source) scene.tags = file.tags();
+    _put(
+      'file',
+      source,
+      file.boxes,
+      from: isNewLevel ? file.originFrom(before) : null,
+      wait: isNewLevel
+          ? (index) => (index * 0.0006).clamp(0, 0.16).toDouble()
+          : null,
+    );
+    if (isNewTab) scene.tags = file.tags();
+    scene.look(
+      scene.target.copyWith(
+        x: file.view.x,
+        z: file.view.z,
+        distance: file.view.distance,
+      ),
+    );
   }
 
   /// Moves the replay on. Returns whether it needs another frame.
@@ -193,7 +229,7 @@ class Room {
       return _model.isReplaying;
     }
     for (final reading in _model.advance(seconds)) {
-      _waves.add(_Wave(reading.strategy));
+      _waves.add(TrayWave(reading.strategy));
     }
     for (final wave in _waves) {
       wave.advance(seconds, scene);
@@ -207,7 +243,7 @@ class Room {
       case final Strategy strategy:
         _model.selectStrategy(strategy);
         if (!_model.isRunning && _model.run != null) {
-          _waves.add(_Wave(strategy));
+          _waves.add(TrayWave(strategy));
         }
       case (:final int size, :final Strategy strategy):
         _model
@@ -235,37 +271,5 @@ class Room {
       case final int experiment:
         _model.selectExperiment(experiment);
     }
-  }
-}
-
-/// A soft jump that runs over one tray, from the back to the front.
-class _Wave {
-  _Wave(this._strategy);
-
-  static const _seconds = 0.5;
-  static const _steps = 18;
-
-  final Strategy _strategy;
-  double _time = 0;
-  int _done = -1;
-
-  bool get isOver => _time > 1.05;
-
-  void advance(double seconds, SceneController scene) {
-    _time += seconds / _seconds;
-    final now = (_time * _steps).floor().clamp(0, _steps - 1);
-    for (var step = _done + 1; step <= now; step++) {
-      for (var column = 0; column < TrayScene.columns; column++) {
-        // The middle of the wave is a little ahead.
-        final row = (step - (column - 2.5).abs() * 0.5).floor();
-        if (row < 0 || row >= TrayScene.rows) continue;
-        scene.jump(
-          'trays',
-          TrayScene.indexOf(_strategy, row * TrayScene.columns + column),
-          11.0 + (column * 7 + row * 3) % 5,
-        );
-      }
-    }
-    _done = now;
   }
 }
