@@ -18,7 +18,8 @@ abstract class Phone {
   /// Where the app keeps its files. See [Job.folder].
   String get folder;
 
-  /// Whether the phone is connected and unlocked, so that it can show the app.
+  /// Whether the phone is connected by cable and unlocked. Without the cable it
+  /// has no power, and while locked it cannot show the app.
   Future<bool> isReady();
 
   /// Model and system version. Never includes an id or a name.
@@ -62,6 +63,9 @@ class IPhone implements Phone {
   @override
   Future<bool> isReady() async {
     try {
+      // Without its cable, an iPhone stays reachable over Wi-Fi.
+      final cables = await runTool('ioreg', ['-p', 'IOUSB', '-l', '-w0']);
+      if (!cables.contains(_id.replaceAll('-', ''))) return false;
       final state = await _device(['info', 'lockState']);
       return state.contains('passcodeRequired: false');
     } on ProcessException {

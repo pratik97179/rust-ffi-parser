@@ -195,7 +195,8 @@ class Launcher {
     }
   }
 
-  /// Runs one launch, and repeats it if the phone went away meanwhile.
+  /// Runs one launch, and repeats it if the phone went away or the app left the
+  /// screen meanwhile.
   Future<void> _runCell(Cell cell) async {
     final job = Job(
       runId: runId,
@@ -211,15 +212,21 @@ class Launcher {
         '[$_launch/$_total] ${cell.dataset} ${cell.arm.name} '
         '${cell.mode.name}';
     while (true) {
-      await Future<void>.delayed(experiment.rest);
-      await _waitForPhone();
       try {
         final before = await phone.conditions();
         final clock = Stopwatch()..start();
         final outcome = await _start(job, label);
         final wallMs = clock.elapsedMilliseconds;
-        if (outcome != 'finished' && !await phone.isReady()) continue;
         final after = await phone.conditions();
+        final [isReady, _] = await Future.wait([
+          phone.isReady(),
+          Future<bool>.delayed(experiment.rest, () => true),
+        ]);
+        if (!isReady || outcome == 'interrupted') {
+          _say('$label: interrupted, will be repeated');
+          await _waitForPhone();
+          continue;
+        }
         if (outcome != 'finished') _failures++;
         _append(_launches, {
           ...job.toJson()..remove('folder'),
@@ -231,6 +238,8 @@ class Launcher {
         return;
       } on ProcessException catch (error) {
         _say('$label: phone conditions could not be read: ${error.message}');
+        await Future<void>.delayed(experiment.rest);
+        await _waitForPhone();
       }
     }
   }
@@ -257,7 +266,7 @@ class Launcher {
         ...event,
       });
       final name = event['event'] as String;
-      if (name == 'finished') outcome = name;
+      if (name == 'finished' || name == 'interrupted') outcome = name;
       if (name == 'failed') outcome = 'failed: ${event['reason']}';
       _say('$label: ${_describe(event)}');
     }

@@ -128,7 +128,7 @@ dart run bin/run.dart experiments/x0.json <phone> <build-folder> <results-folder
 
 `<phone>` is `ios:<device-id>` or `android:<serial-number>`. Keep the phone unlocked, connected to power and out of low power mode. Every reading uses a fresh app process, in a random order that the seed in the experiment file repeats. Progress and provisional medians appear while it runs.
 
-If the phone is disconnected or locked, the command waits for it and repeats the launch that was cut off. If the command itself stops, continue the run after its last recorded launch:
+If the phone is disconnected or locked, or the app leaves the screen, the command waits for the phone and repeats the launch that was cut off. An iPhone must be connected by cable, not only over Wi-Fi. If the command itself stops, continue the run after its last recorded launch:
 
 ```bash
 dart run bin/resume.dart <run-folder> <phone> <build-folder>

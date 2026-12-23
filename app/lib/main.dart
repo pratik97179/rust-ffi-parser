@@ -23,6 +23,11 @@ Future<void> main() async {
   runApp(const ColoredBox(color: Color(0xFF042B59)));
   // Until that frame is on screen, starting the app can block for seconds.
   await binding.waitUntilFirstFrameRasterized;
+  while (binding.lifecycleState != AppLifecycleState.resumed) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  var leftScreen = false;
+  AppLifecycleListener(onStateChange: (_) => leftScreen = true);
   final log = EventLog(job);
   try {
     await runJob(
@@ -31,7 +36,10 @@ Future<void> main() async {
       spec: await rootBundle.loadString('$_data/datasets.json'),
       lock: await rootBundle.loadString('$_data/datasets.lock.json'),
     );
-    log.end('finished');
+    // Lets the system report a change that a busy main isolate held back.
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    // The phone slows down or freezes an app that is not on screen.
+    log.end(leftScreen ? 'interrupted' : 'finished');
     exit(0);
   } catch (error) {
     log.end('failed', {'reason': '$error'});
