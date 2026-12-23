@@ -1,0 +1,61 @@
+{
+  "id": "trial",
+  "seed": 370112,
+  "restMs": 1000,
+  "passes": [
+    {
+      "mode": "latency",
+      "repeats": 1,
+      "datasets": [
+        "size-1k", "size-4k", "size-16k", "size-64k",
+        "size-256k", "size-1m", "size-4m", "size-16m"
+      ],
+      "arms": [
+        { "name": "dart_sync", "strategy": "dart_sync" },
+        { "name": "dart_worker", "strategy": "dart_worker" },
+        { "name": "rust_ffi", "strategy": "rust_ffi" },
+        { "name": "rust_worker", "strategy": "rust_worker" }
+      ]
+    },
+    {
+      "mode": "blocking",
+      "repeats": 1,
+      "datasets": [
+        "size-1k", "size-4k", "size-16k", "size-64k",
+        "size-256k", "size-1m", "size-4m", "size-16m"
+      ],
+      "arms": [
+        { "name": "dart_sync", "strategy": "dart_sync" },
+        { "name": "dart_worker", "strategy": "dart_worker" },
+        { "name": "rust_ffi", "strategy": "rust_ffi" },
+        { "name": "rust_worker", "strategy": "rust_worker" }
+      ]
+    },
+    {
+      "mode": "memory",
+      "repeats": 1,
+      "datasets": [
+        "size-1k", "size-4k", "size-16k", "size-64k",
+        "size-256k", "size-1m", "size-4m", "size-16m"
+      ],
+      "arms": [
+        { "name": "dart_sync", "strategy": "dart_sync" },
+        { "name": "dart_worker", "strategy": "dart_worker" },
+        { "name": "rust_ffi", "strategy": "rust_ffi" },
+        { "name": "rust_worker", "strategy": "rust_worker" }
+      ]
+    },
+    {
+      "mode": "native",
+      "repeats": 1,
+      "datasets": [
+        "size-1k", "size-4k", "size-16k", "size-64k",
+        "size-256k", "size-1m", "size-4m", "size-16m"
+      ],
+      "arms": [
+        { "name": "rust_ffi", "strategy": "rust_ffi" },
+        { "name": "rust_worker", "strategy": "rust_worker" }
+      ]
+    }
+  ]
+}

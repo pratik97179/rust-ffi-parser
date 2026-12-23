@@ -11,6 +11,8 @@ Future<void> main(List<String> args) => build(args, (input, output) async {
   final crate = input.packageRoot.resolve('native/');
   final targetDir = input.outputDirectoryShared.resolve('cargo/');
   final triple = _rustTarget(code);
+  // Made by bench/bin/build.dart while it builds the app for memory runs.
+  final countAllocations = crate.resolve('count-allocations');
 
   final result = await Process.run(
     'cargo',
@@ -22,6 +24,8 @@ Future<void> main(List<String> args) => build(args, (input, output) async {
       triple,
       '--target-dir',
       targetDir.toFilePath(),
+      if (File.fromUri(countAllocations).existsSync())
+        '--features=count-allocations',
     ],
     workingDirectory: crate.toFilePath(),
     environment: _cargoEnvironment(code, triple),
@@ -43,12 +47,15 @@ Future<void> main(List<String> args) => build(args, (input, output) async {
     ),
   );
   output.dependencies.addAll([
+    countAllocations,
     for (final file in [
       'Cargo.toml',
       'Cargo.lock',
       'rust-toolchain.toml',
+      'src/device.rs',
       'src/encode.rs',
       'src/lib.rs',
+      'src/memory.rs',
     ])
       crate.resolve(file),
   ]);

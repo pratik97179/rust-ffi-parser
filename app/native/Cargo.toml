@@ -8,6 +8,10 @@ publish = false
 [lib]
 crate-type = ["cdylib"]
 
+[features]
+# For memory runs only, because counting slows every allocation.
+count-allocations = []
+
 [dependencies]
 # Key order and correctly rounded doubles are needed to match Dart.
 serde_json = { version = "=1.0.157", features = ["float_roundtrip", "preserve_order"] }
