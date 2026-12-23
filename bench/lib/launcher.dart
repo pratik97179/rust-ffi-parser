@@ -10,21 +10,66 @@ import 'schema.dart';
 
 /// Runs an experiment on one phone and saves everything it produced.
 class Launcher {
+  /// Starts a new run in [results].
   Launcher({
     required this.experiment,
     required this.phone,
     required this.build,
     required Directory results,
     this.timeout = const Duration(minutes: 20),
-  }) {
-    final info = File('${build.path}/build.json').readAsStringSync();
-    _build = jsonDecode(info) as Map<String, dynamic>;
+  }) : _build = _readJson('${build.path}/build.json'),
+       _started = DateTime.now().toUtc() {
     final time = DateTime.now().toUtc().toIso8601String();
     final compact = '${time.substring(0, 19).replaceAll(RegExp('[-:]'), '')}Z';
     runId =
         '$compact-${experiment.id}-${phone.platform}-'
         '${(_build['commit'] as String).substring(0, 7)}';
     folder = Directory('${results.path}/$runId')..createSync(recursive: true);
+  }
+
+  /// Continues the stopped run in [folder] after its last recorded launch.
+  factory Launcher.resume({
+    required Directory folder,
+    required Phone phone,
+    required Directory build,
+  }) => Launcher._resume(
+    folder,
+    phone,
+    build,
+    _readJson('${folder.path}/manifest.json'),
+  );
+
+  Launcher._resume(
+    this.folder,
+    this.phone,
+    this.build,
+    Map<String, dynamic> manifest,
+  ) : timeout = const Duration(minutes: 20),
+      experiment = Experiment(manifest['experiment'] as Map<String, dynamic>),
+      runId = manifest['runId'] as String,
+      _build = _readJson('${build.path}/build.json'),
+      _started = DateTime.parse(manifest['startedAt'] as String),
+      _device = manifest['device'] as Map<String, dynamic> {
+    void check(bool condition, String problem) {
+      if (!condition) throw StateError('$runId cannot continue: $problem');
+    }
+
+    check(manifest['schemaVersion'] == schemaVersion, 'its version is unknown');
+    check(manifest['status'] == 'running', 'it is already complete');
+    check(manifest['platform'] == phone.platform, 'it used another phone');
+    check(
+      jsonEncode(manifest['build']) == jsonEncode(_build),
+      'it used another build',
+    );
+    _continuedAt
+      ..addAll((manifest['continuedAt'] as List<dynamic>).cast<String>())
+      ..add(DateTime.now().toUtc().toIso8601String());
+    if (!_launches.existsSync()) return;
+    for (final line in _launches.readAsLinesSync()) {
+      _recorded++;
+      final launch = jsonDecode(line) as Map<String, dynamic>;
+      if (launch['outcome'] != 'finished') _failures++;
+    }
   }
 
   final Experiment experiment;
@@ -36,7 +81,15 @@ class Launcher {
   /// The longest time that one launch may take.
   final Duration timeout;
 
-  late final Map<String, dynamic> _build;
+  final Map<String, dynamic> _build;
+  final DateTime _started;
+
+  /// When the run was continued after a stop.
+  final _continuedAt = <String>[];
+
+  /// What the phone says about itself. Known from the start in a continued run.
+  Map<String, Object?>? _device;
+
   late final String runId;
   late final Directory folder;
 
@@ -44,15 +97,25 @@ class Launcher {
   late final _events = File('${folder.path}/events.ndjson');
   late final _launches = File('${folder.path}/launches.ndjson');
   int _launch = 0;
+
+  /// Launches that an earlier part of this run recorded.
+  int _recorded = 0;
   int _total = 0;
   int _failures = 0;
 
   /// Returns the number of launches that failed.
   Future<int> run() async {
-    final started = DateTime.now().toUtc();
+    await _waitForPhone();
     final device = await phone.describe();
-    _writeManifest({'status': 'running'}, device, started);
+    if (jsonEncode(_device ?? device) != jsonEncode(device)) {
+      throw StateError(
+        '$runId cannot continue: the phone or its system changed',
+      );
+    }
+    _device = device;
+    _writeManifest({'status': 'running'});
     _say('Run $runId on ${device['model']}, ${device['os']}');
+    if (_recorded > 0) _say('Continuing after launch $_recorded');
 
     final timed = experiment.rounds(countsAllocations: false);
     final counted = experiment.rounds(countsAllocations: true);
@@ -62,18 +125,38 @@ class Launcher {
     await _prepareDocuments();
     await _runRounds(timed);
     if (counted.isNotEmpty) {
+      await _waitForPhone();
       await phone.install(Directory('${build.path}/counting'));
       await _runRounds(counted);
     }
 
+    // Covers a round whose results could not be copied when it ended.
+    await _waitForPhone();
+    await _collect();
     final files = _mergeResults();
-    _writeManifest(
-      {'status': 'complete', 'failures': _failures, 'files': files},
-      device,
-      started,
-    );
+    _writeManifest({
+      'status': 'complete',
+      'failures': _failures,
+      'files': files,
+    });
+    _raw.deleteSync(recursive: true);
     _say('Finished with $_failures failed launches: ${folder.path}');
     return _failures;
+  }
+
+  /// Returns once the phone is connected and unlocked.
+  Future<void> _waitForPhone() async {
+    if (await phone.isReady()) return;
+    _say('Waiting for the phone. Connect and unlock it.');
+    do {
+      await Future<void>.delayed(const Duration(seconds: 5));
+    } while (!await phone.isReady());
+    _say('The phone is back');
+  }
+
+  Future<void> _collect() {
+    _raw.createSync();
+    return phone.collect(runId, _raw);
   }
 
   Future<void> _prepareDocuments() async {
@@ -99,23 +182,24 @@ class Launcher {
   Future<void> _runRounds(List<List<Cell>> rounds) async {
     for (final cells in rounds) {
       for (final cell in cells) {
-        await Future<void>.delayed(experiment.rest);
+        if (++_launch <= _recorded) continue;
         await _runCell(cell);
       }
+      if (_launch <= _recorded) continue;
       // Saved after every round, so that an interruption loses little.
-      _raw.createSync();
       try {
-        await phone.collect(runId, _raw);
+        await _collect();
       } on ProcessException catch (error) {
         _say('Results could not be copied yet: ${error.message}');
       }
     }
   }
 
+  /// Runs one launch, and repeats it if the phone went away meanwhile.
   Future<void> _runCell(Cell cell) async {
     final job = Job(
       runId: runId,
-      launch: ++_launch,
+      launch: _launch,
       mode: cell.mode,
       dataset: cell.dataset,
       strategy: cell.arm.strategy,
@@ -126,18 +210,29 @@ class Launcher {
     final label =
         '[$_launch/$_total] ${cell.dataset} ${cell.arm.name} '
         '${cell.mode.name}';
-    final before = await phone.conditions();
-    final clock = Stopwatch()..start();
-    final outcome = await _start(job, label);
-    final wallMs = clock.elapsedMilliseconds;
-    if (outcome != 'finished') _failures++;
-    _append(_launches, {
-      ...job.toJson()..remove('folder'),
-      'outcome': outcome,
-      'wallMs': wallMs,
-      'before': before,
-      'after': await phone.conditions(),
-    });
+    while (true) {
+      await Future<void>.delayed(experiment.rest);
+      await _waitForPhone();
+      try {
+        final before = await phone.conditions();
+        final clock = Stopwatch()..start();
+        final outcome = await _start(job, label);
+        final wallMs = clock.elapsedMilliseconds;
+        if (outcome != 'finished' && !await phone.isReady()) continue;
+        final after = await phone.conditions();
+        if (outcome != 'finished') _failures++;
+        _append(_launches, {
+          ...job.toJson()..remove('folder'),
+          'outcome': outcome,
+          'wallMs': wallMs,
+          'before': before,
+          'after': after,
+        });
+        return;
+      } on ProcessException catch (error) {
+        _say('$label: phone conditions could not be read: ${error.message}');
+      }
+    }
   }
 
   /// Starts the app once and returns `finished`, or what went wrong.
@@ -188,22 +283,25 @@ class Launcher {
   /// returns the hash of every file.
   Map<String, String> _mergeResults() {
     final records = <int, String>{};
-    if (_raw.existsSync()) {
-      for (final file in _raw.listSync(recursive: true).whereType<File>()) {
-        final name = file.uri.pathSegments.last;
-        if (!name.endsWith('.json')) continue;
-        records[int.parse(name.split('.').first)] = file.readAsStringSync();
-      }
-    }
-    for (final launch in records.keys.toList()..sort()) {
-      final record = jsonDecode(records[launch]!) as Map<String, dynamic>;
-      _append(File('${folder.path}/${record['mode']}.ndjson'), record);
+    for (final file in _raw.listSync(recursive: true).whereType<File>()) {
+      final name = file.uri.pathSegments.last;
+      if (!name.endsWith('.json')) continue;
+      records[int.parse(name.split('.').first)] = file.readAsStringSync();
     }
     final missing = _launch - _failures - records.length;
     if (missing != 0) {
       throw StateError('$missing results are missing. See ${_raw.path}');
     }
-    if (_raw.existsSync()) _raw.deleteSync(recursive: true);
+    final modes = <String, StringBuffer>{};
+    for (final launch in records.keys.toList()..sort()) {
+      final record = jsonDecode(records[launch]!) as Map<String, dynamic>;
+      modes
+          .putIfAbsent(record['mode'] as String, StringBuffer.new)
+          .writeln(jsonEncode(record));
+    }
+    for (final MapEntry(key: mode, value: lines) in modes.entries) {
+      File('${folder.path}/$mode.ndjson').writeAsStringSync('$lines');
+    }
     return {
       for (final file in folder.listSync().whereType<File>())
         if (file.path.endsWith('.ndjson'))
@@ -212,26 +310,26 @@ class Launcher {
     };
   }
 
-  void _writeManifest(
-    Map<String, Object?> state,
-    Map<String, Object?> device,
-    DateTime started,
-  ) {
+  void _writeManifest(Map<String, Object?> state) {
     const encoder = JsonEncoder.withIndent('  ');
     final manifest = {
       'schemaVersion': schemaVersion,
       'runId': runId,
       ...state,
-      'startedAt': started.toIso8601String(),
+      'startedAt': _started.toIso8601String(),
+      'continuedAt': _continuedAt,
       'savedAt': DateTime.now().toUtc().toIso8601String(),
       'platform': phone.platform,
-      'device': device,
+      'device': _device,
       'build': _build,
       'experiment': experiment.json,
     };
     File('${folder.path}/manifest.json')
         .writeAsStringSync('${encoder.convert(manifest)}\n');
   }
+
+  static Map<String, dynamic> _readJson(String path) =>
+      jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
 
   static void _append(File file, Map<String, Object?> record) =>
       file.writeAsStringSync('${jsonEncode(record)}\n', mode: FileMode.append);

@@ -18,6 +18,9 @@ abstract class Phone {
   /// Where the app keeps its files. See [Job.folder].
   String get folder;
 
+  /// Whether the phone is connected and unlocked, so that it can show the app.
+  Future<bool> isReady();
+
   /// Model and system version. Never includes an id or a name.
   Future<Map<String, Object?>> describe();
 
@@ -55,6 +58,16 @@ class IPhone implements Phone {
 
   Future<String> _device(List<String> arguments) =>
       runTool('xcrun', ['devicectl', 'device', ...arguments, '--device', _id]);
+
+  @override
+  Future<bool> isReady() async {
+    try {
+      final state = await _device(['info', 'lockState']);
+      return state.contains('passcodeRequired: false');
+    } on ProcessException {
+      return false;
+    }
+  }
 
   @override
   Future<Map<String, Object?>> describe() async {
@@ -135,6 +148,16 @@ class AndroidPhone implements Phone {
 
   Future<String> _shell(String command) async =>
       (await _run(['shell', command])).trim();
+
+  @override
+  Future<bool> isReady() async {
+    try {
+      final state = await _shell('dumpsys activity activities');
+      return state.contains('mKeyguardShowing=false');
+    } on ProcessException {
+      return false;
+    }
+  }
 
   @override
   Future<Map<String, Object?>> describe() async => {
