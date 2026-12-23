@@ -4,7 +4,7 @@ A benchmark of JSON decoding strategies in Flutter, run on physical iOS and Andr
 
 The project currently contains three parts. All three strategies decode to the same Dart objects, and they can be measured on a phone. No results are published yet.
 
-- `app/`: a Flutter app with the three strategies, a Rust library and checks that their output matches
+- `app/`: a Flutter app that shows and compares the three strategies, a Rust library and checks that their output matches
 - `bench/`: the JSON documents used by the benchmark, and the commands that run it and reduce its results
 - `dashboard/`: a website that shows the engineering journal of the project
 
@@ -42,7 +42,21 @@ Add `--no-codesign` to check the iOS build without signing. The iOS Simulator an
 flutter run --release -d <device-id>
 ```
 
-The app checks the boundary to Rust and compares the output of every strategy for all 44 benchmark documents. It lists the results on screen and prints them to the console. It generates each document itself and compares the hash with the lock file, so nothing needs to be copied to the phone.
+The app has five tabs around one 3D room. "Start run" decodes the chosen document with every strategy on this phone, and then plays the measured times back. These quick runs show how decoding works. They are not used as results, because everything runs in one busy process.
+
+Two more entry points help with development:
+
+```bash
+flutter run --release -t lib/checks.dart
+```
+
+This checks the boundary to Rust and compares the output of every strategy for all 44 benchmark documents. It lists the results on screen and prints them to the console. It generates each document itself and compares the hash with the lock file, so nothing needs to be copied to the phone.
+
+```bash
+flutter run -t lib/gallery.dart
+```
+
+This shows every widget of the design system. Its colors, sizes and text styles come from `lib/ui/system/foundations/tokens/tokens.json`. After a change there, run `dart tool/tokens.dart` from `app/`.
 
 ## Strategies
 
@@ -157,3 +171,5 @@ Then open <http://localhost:8000>.
 A mistake in a published entry is fixed with a new entry of kind `correction` that names the original. The website shows both.
 
 The website uses the Host Grotesk font under the SIL Open Font License. The licence is in `dashboard/fonts/OFL.txt`.
+
+The app uses the Schibsted Grotesk font under the same license. The licence is in `app/fonts/OFL.txt`.
