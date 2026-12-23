@@ -37,6 +37,9 @@ class _StatusScreenState extends State<StatusScreen> {
   }
 
   Future<void> _run() async {
+    // The probes watch the whole app, so it must have started and stand still.
+    await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+    await Future<void>.delayed(const Duration(seconds: 1));
     final checks = <String, FutureOr<String> Function()>{
       ...probeChecks,
       ...boundaryChecks,
@@ -52,7 +55,9 @@ class _StatusScreenState extends State<StatusScreen> {
         '${result.name}: ${result.detail}',
       );
       if (!mounted) return;
-      setState(() => _results.add(result));
+      _results.add(result);
+      if (probeChecks.containsKey(name)) continue;
+      setState(() {});
       await WidgetsBinding.instance.endOfFrame;
     }
     final failed = _results.where((result) => !result.passed).length;

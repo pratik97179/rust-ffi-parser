@@ -21,7 +21,8 @@ Future<void> main() async {
 
   // One still frame, so nothing is drawn while something is measured.
   runApp(const ColoredBox(color: Color(0xFF042B59)));
-  await binding.endOfFrame;
+  // Until that frame is on screen, starting the app can block for seconds.
+  await binding.waitUntilFirstFrameRasterized;
   final log = EventLog(job);
   try {
     await runJob(
