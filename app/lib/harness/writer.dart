@@ -7,12 +7,14 @@ import 'package:json_bench_data/generator.dart';
 import 'package:json_bench_data/schema.dart';
 import 'package:json_bench_data/spec.dart';
 
+import 'config.dart';
+
 /// Documents and results on the phone.
 class Storage {
   Storage(this._job)
     : _root = _job.folder.startsWith('/')
           ? _job.folder
-          : '${Platform.environment['HOME']}/${_job.folder}';
+          : '${readVariable('HOME')}/${_job.folder}';
 
   final Job _job;
   final String _root;

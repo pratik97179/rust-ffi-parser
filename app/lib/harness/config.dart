@@ -1,5 +1,6 @@
-import 'dart:io';
+import 'dart:ffi';
 
+import 'package:ffi/ffi.dart';
 import 'package:json_bench_data/schema.dart';
 
 /// Set by the launcher on iOS. Android receives the same text as a route,
@@ -16,6 +17,20 @@ const isReleaseBuild = bool.fromEnvironment('dart.vm.product');
 Job? readJob(String initialRoute) {
   final text = initialRoute.startsWith(_routePrefix)
       ? initialRoute.substring(_routePrefix.length)
-      : Platform.environment[_variable];
+      : readVariable(_variable);
   return text == null ? null : Job.fromText(text);
 }
+
+/// An environment variable of this process, or null when it is not set.
+///
+/// Dart leaves `Platform.environment` empty on iOS, so this asks the system.
+String? readVariable(String name) => using((arena) {
+  final value = _getenv(name.toNativeUtf8(allocator: arena));
+  return value == nullptr ? null : value.toDartString();
+});
+
+final _getenv = DynamicLibrary.process()
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer<Utf8>),
+      Pointer<Utf8> Function(Pointer<Utf8>)
+    >('getenv');
