@@ -1,78 +1,51 @@
 {
   "id": "x1",
   "seed": 370112,
-  "restMs": 1000,
+  "restMs": 300,
   "passes": [
     {
       "mode": "latency",
-      "repeats": 10,
+      "repeats": 2,
       "datasets": [
-        "size-1k", "size-4k", "size-16k", "size-64k",
-        "size-256k", "size-1m", "size-4m", "size-16m"
+        "size-1k", "size-16k", "size-256k", "size-1m"
       ],
       "arms": [
         { "name": "dart_sync", "strategy": "dart_sync" },
         { "name": "dart_worker", "strategy": "dart_worker" },
-        { "name": "rust_ffi", "strategy": "rust_ffi" },
-        { "name": "rust_worker", "strategy": "rust_worker" }
+        { "name": "rust_ffi", "strategy": "rust_ffi" }
       ]
     },
     {
       "mode": "blocking",
-      "repeats": 10,
+      "repeats": 2,
       "datasets": [
-        "size-1k", "size-4k", "size-16k", "size-64k",
-        "size-256k", "size-1m", "size-4m", "size-16m"
+        "size-1k", "size-16k", "size-256k", "size-1m"
       ],
       "arms": [
         { "name": "dart_sync", "strategy": "dart_sync" },
         { "name": "dart_worker", "strategy": "dart_worker" },
-        { "name": "rust_ffi", "strategy": "rust_ffi" },
-        { "name": "rust_worker", "strategy": "rust_worker" }
+        { "name": "rust_ffi", "strategy": "rust_ffi" }
       ]
     },
     {
       "mode": "memory",
-      "repeats": 10,
+      "repeats": 1,
       "datasets": [
-        "size-1k", "size-4k", "size-16k", "size-64k",
-        "size-256k", "size-1m", "size-4m", "size-16m"
+        "size-1k", "size-16k", "size-256k", "size-1m"
       ],
       "arms": [
         { "name": "dart_sync", "strategy": "dart_sync" },
         { "name": "dart_worker", "strategy": "dart_worker" },
-        { "name": "rust_ffi", "strategy": "rust_ffi" },
-        { "name": "rust_worker", "strategy": "rust_worker" }
-      ]
-    },
-    {
-      "mode": "native",
-      "repeats": 10,
-      "datasets": [
-        "size-1k", "size-4k", "size-16k", "size-64k",
-        "size-256k", "size-1m", "size-4m", "size-16m"
-      ],
-      "arms": [
-        { "name": "rust_ffi", "strategy": "rust_ffi" },
-        { "name": "rust_worker", "strategy": "rust_worker" }
+        { "name": "rust_ffi", "strategy": "rust_ffi" }
       ]
     },
     {
       "mode": "latency",
-      "repeats": 10,
+      "repeats": 1,
       "datasets": [
-        "depth-2-16k", "depth-2-256k", "depth-2-4m",
-        "depth-16-16k", "depth-16-256k", "depth-16-4m",
-        "depth-64-16k", "depth-64-256k", "depth-64-4m",
-        "items-1-16k", "items-1-256k", "items-1-4m",
-        "items-100-16k", "items-100-256k", "items-100-4m",
-        "items-1000-16k", "items-1000-256k", "items-1000-4m",
-        "fields-2-16k", "fields-2-256k", "fields-2-4m",
-        "fields-32-16k", "fields-32-256k", "fields-32-4m",
-        "fields-128-16k", "fields-128-256k", "fields-128-4m",
-        "values-numeric-16k", "values-numeric-256k", "values-numeric-4m",
-        "values-ascii-16k", "values-ascii-256k", "values-ascii-4m",
-        "values-escaped-16k", "values-escaped-256k", "values-escaped-4m"
+        "depth-2-256k", "depth-64-256k", "items-1-256k",
+        "items-1000-256k", "fields-2-256k", "fields-128-256k",
+        "values-numeric-256k", "values-ascii-256k", "values-escaped-256k"
       ],
       "arms": [
         { "name": "dart_sync", "strategy": "dart_sync" },
@@ -82,20 +55,11 @@
     },
     {
       "mode": "blocking",
-      "repeats": 10,
+      "repeats": 1,
       "datasets": [
-        "depth-2-16k", "depth-2-256k", "depth-2-4m",
-        "depth-16-16k", "depth-16-256k", "depth-16-4m",
-        "depth-64-16k", "depth-64-256k", "depth-64-4m",
-        "items-1-16k", "items-1-256k", "items-1-4m",
-        "items-100-16k", "items-100-256k", "items-100-4m",
-        "items-1000-16k", "items-1000-256k", "items-1000-4m",
-        "fields-2-16k", "fields-2-256k", "fields-2-4m",
-        "fields-32-16k", "fields-32-256k", "fields-32-4m",
-        "fields-128-16k", "fields-128-256k", "fields-128-4m",
-        "values-numeric-16k", "values-numeric-256k", "values-numeric-4m",
-        "values-ascii-16k", "values-ascii-256k", "values-ascii-4m",
-        "values-escaped-16k", "values-escaped-256k", "values-escaped-4m"
+        "depth-2-256k", "depth-64-256k", "items-1-256k",
+        "items-1000-256k", "fields-2-256k", "fields-128-256k",
+        "values-numeric-256k", "values-ascii-256k", "values-escaped-256k"
       ],
       "arms": [
         { "name": "dart_sync", "strategy": "dart_sync" },
@@ -105,45 +69,15 @@
     },
     {
       "mode": "memory",
-      "repeats": 10,
+      "repeats": 1,
       "datasets": [
-        "depth-2-16k", "depth-2-256k", "depth-2-4m",
-        "depth-16-16k", "depth-16-256k", "depth-16-4m",
-        "depth-64-16k", "depth-64-256k", "depth-64-4m",
-        "items-1-16k", "items-1-256k", "items-1-4m",
-        "items-100-16k", "items-100-256k", "items-100-4m",
-        "items-1000-16k", "items-1000-256k", "items-1000-4m",
-        "fields-2-16k", "fields-2-256k", "fields-2-4m",
-        "fields-32-16k", "fields-32-256k", "fields-32-4m",
-        "fields-128-16k", "fields-128-256k", "fields-128-4m",
-        "values-numeric-16k", "values-numeric-256k", "values-numeric-4m",
-        "values-ascii-16k", "values-ascii-256k", "values-ascii-4m",
-        "values-escaped-16k", "values-escaped-256k", "values-escaped-4m"
+        "depth-2-256k", "depth-64-256k", "items-1-256k",
+        "items-1000-256k", "fields-2-256k", "fields-128-256k",
+        "values-numeric-256k", "values-ascii-256k", "values-escaped-256k"
       ],
       "arms": [
         { "name": "dart_sync", "strategy": "dart_sync" },
         { "name": "dart_worker", "strategy": "dart_worker" },
-        { "name": "rust_ffi", "strategy": "rust_ffi" }
-      ]
-    },
-    {
-      "mode": "native",
-      "repeats": 10,
-      "datasets": [
-        "depth-2-16k", "depth-2-256k", "depth-2-4m",
-        "depth-16-16k", "depth-16-256k", "depth-16-4m",
-        "depth-64-16k", "depth-64-256k", "depth-64-4m",
-        "items-1-16k", "items-1-256k", "items-1-4m",
-        "items-100-16k", "items-100-256k", "items-100-4m",
-        "items-1000-16k", "items-1000-256k", "items-1000-4m",
-        "fields-2-16k", "fields-2-256k", "fields-2-4m",
-        "fields-32-16k", "fields-32-256k", "fields-32-4m",
-        "fields-128-16k", "fields-128-256k", "fields-128-4m",
-        "values-numeric-16k", "values-numeric-256k", "values-numeric-4m",
-        "values-ascii-16k", "values-ascii-256k", "values-ascii-4m",
-        "values-escaped-16k", "values-escaped-256k", "values-escaped-4m"
-      ],
-      "arms": [
         { "name": "rust_ffi", "strategy": "rust_ffi" }
       ]
     }

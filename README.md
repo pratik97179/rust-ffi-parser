@@ -146,7 +146,7 @@ This checks the raw files and writes medians, 95% intervals, comparisons and cro
 |---|---|
 | `x0.json` | Compares plain Dart with itself, and live logging on with off, to find the noise floor |
 | `trial.json` | Measures every size once in every way, to see what a phone can finish and how long it takes |
-| `x1.json` | Measures every size and shape in every way, 10 times each, to compare plain Dart, a worker isolate and Rust |
+| `x1.json` | Compares plain Dart, a worker isolate and Rust on speed, blocking and memory, for sizes up to 1 MB and shapes at 256 KB. Takes under 15 minutes on each phone |
 
 | Mode | What it measures |
 |---|---|
